@@ -15,6 +15,8 @@ interface Props {
   teams: Record<string, TeamRow>;
   ownFAs: FreeAgent[];
   onRenounce: (faId: number, renounced: boolean) => Promise<void>;
+  /** Renouncements from an earlier wave can't be restored. */
+  currentWave: number;
   view?: "roster" | "fa";
   /** Only ever this team's own book — unlocked by the GM's private key. */
   pendingOffers?: PendingOfferSummary[];
@@ -60,6 +62,7 @@ export function TeamCard({
   teams,
   ownFAs,
   onRenounce,
+  currentWave,
   view = "fa",
   pendingOffers = [],
   pendingUnlocked = false,
@@ -376,6 +379,13 @@ export function TeamCard({
                             >
                               SIGNED
                             </span>
+                          ) : f.renounced && (f.renouncedWave ?? 1) < currentWave ? (
+                            <span
+                              className="font-mono text-[10px] tracking-widest opacity-50"
+                              title={`Renounced in wave ${f.renouncedWave ?? 1} — rights are gone for good.`}
+                            >
+                              RENOUNCED
+                            </span>
                           ) : (
                             <button
                               onClick={() => handleRenounce(f)}
@@ -383,7 +393,7 @@ export function TeamCard({
                               title={
                                 f.renounced
                                   ? "Restore Bird/RFA rights and put the cap hold back on the books"
-                                  : "Renounce rights to clear the cap hold (reversible)"
+                                  : "Renounce rights to clear the cap hold (reversible until the next wave)"
                               }
                               className={`font-mono text-[10px] tracking-widest px-2 py-0.5 border transition-colors disabled:opacity-40 ${
                                 f.renounced

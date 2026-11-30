@@ -153,6 +153,7 @@ export interface FreeAgent {
   source: "SHEET" | "BBGM_ONLY" | "CAP_HOLD_ONLY";
   ratings: Record<string, number | string | null> | null;
   renounced: boolean;
+  renouncedWave: number | null;
   winningOfferId: number | null;
 }
 

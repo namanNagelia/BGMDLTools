@@ -414,6 +414,7 @@ export function RecruitmentBoard() {
             ranks={data.ranks}
             teams={data.teams}
             ownFAs={data.freeAgents.filter((f) => f.previousTeam === gmTeam)}
+            currentWave={data.season.currentWave}
             pendingOffers={myPendingByTeam?.[gmTeam] ?? []}
             pendingUnlocked={pendingUnlocked}
             view="roster"
@@ -423,7 +424,9 @@ export function RecruitmentBoard() {
                 setData((d) => ({
                   ...d,
                   freeAgents: d.freeAgents.map((f) =>
-                    f.id === faId ? { ...f, renounced } : f,
+                    f.id === faId
+                      ? { ...f, renounced, renouncedWave: renounced ? (d.season?.currentWave ?? 1) : null }
+                      : f,
                   ),
                 }));
               } catch (err) {
@@ -454,6 +457,7 @@ export function RecruitmentBoard() {
               ranks={data.ranks}
               teams={data.teams}
               ownFAs={data.freeAgents.filter((f) => f.previousTeam === gmTeam)}
+            currentWave={data.season.currentWave}
               pendingOffers={myPendingByTeam?.[gmTeam] ?? []}
               pendingUnlocked={pendingUnlocked}
               view="fa"
@@ -463,7 +467,9 @@ export function RecruitmentBoard() {
                   setData((d) => ({
                     ...d,
                     freeAgents: d.freeAgents.map((f) =>
-                      f.id === faId ? { ...f, renounced } : f,
+                      f.id === faId
+                      ? { ...f, renounced, renouncedWave: renounced ? (d.season?.currentWave ?? 1) : null }
+                      : f,
                     ),
                   }));
                 } catch (err) {

@@ -677,6 +677,7 @@ export async function reassignFARights(
 /**
  * Toggle renounced on a free agent. Only the team that holds the player's
  * Bird/RFA rights (i.e. their previousTeam) may renounce — server validates.
+ * A renouncement can only be undone in the same wave it was made.
  */
 export async function setRenounced(
   faId: number,
@@ -692,7 +693,19 @@ export async function setRenounced(
   if (fa.previousTeam !== teamAbbrev) {
     return { error: "not_your_player", status: 403 };
   }
-  await db.update(freeAgents).set({ renounced }).where(eq(freeAgents.id, faId));
+  const [season] = await db
+    .select({ currentWave: seasons.currentWave })
+    .from(seasons)
+    .where(eq(seasons.id, fa.seasonId))
+    .limit(1);
+  const wave = season?.currentWave ?? 1;
+  if (!renounced && fa.renounced && (fa.renouncedWave ?? 1) < wave) {
+    return { error: "renouncement_locked", status: 409 };
+  }
+  await db
+    .update(freeAgents)
+    .set({ renounced, renouncedWave: renounced ? wave : null })
+    .where(eq(freeAgents.id, faId));
   return { ok: true };
 }
 

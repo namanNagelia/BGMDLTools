@@ -47,6 +47,8 @@ export const freeAgents = pgTable("free_agents", {
   source: text("source").default("SHEET").notNull(),
   ratings: jsonb("ratings"),
   renounced: boolean("renounced").default(false).notNull(),
+  // Wave the renouncement happened in; once the season moves past it, it's permanent.
+  renouncedWave: integer("renounced_wave"),
   winningOfferId: integer("winning_offer_id").references(
     (): AnyPgColumn => offers.id,
     { onDelete: "set null" },
