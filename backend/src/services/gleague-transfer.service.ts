@@ -103,6 +103,19 @@ function crossLeagueCopy(source: BbgmPlayer, pid: number, tid: number): BbgmPlay
   };
 }
 
+/**
+ * Ability fields that follow a player between leagues: his ratings history and
+ * BBGM's trade values, which are derived from it. League-bound history (stats,
+ * awards, transactions) stays with each league's record.
+ */
+const ABILITY_FIELDS = ["ratings", "value", "valueNoPot", "valueFuzz", "valueNoPotFuzz"] as const;
+
+function copyAbility(from: BbgmPlayer, to: BbgmPlayer): void {
+  for (const field of ABILITY_FIELDS) {
+    if (from[field] !== undefined) to[field] = structuredClone(from[field]) as never;
+  }
+}
+
 function park(p: BbgmPlayer): void {
   p.tid = BBGM_TID.INACTIVE;
 }
@@ -217,6 +230,9 @@ function applyCallUp(main: BbgmLeague, gl: BbgmLeague, move: CallUpMove): MoveRe
   );
 
   const target = existing ?? crossLeagueCopy(source, nextPid(main), move.mainTid);
+  // A reused record still carries the ratings he went down with. He comes back
+  // as the G-League export has him, development included.
+  if (existing) copyAbility(source, existing);
   target.tid = move.mainTid;
   target.contract = { amount: toBbgmAmount(contract.amountM), exp: contract.exp };
   delete target.watch;
