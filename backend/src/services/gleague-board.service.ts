@@ -48,6 +48,7 @@ import {
 } from "./gleague.constants.js";
 import { applyMoves, type GLeagueMove } from "./gleague-transfer.service.js";
 import { replayLedger } from "./gleague-replay.service.js";
+import { normalizeContracts } from "./gleague-contract.service.js";
 import {
   cacheGlTeams,
   latestAssignSnapshot,
@@ -112,6 +113,11 @@ export async function loadPair(seasonId: number, opts: LoadOpts = {}): Promise<L
       throw new LeagueFetchError(`The ${label} export has no players/teams array`, 422);
     }
   }
+
+  // v75 exports carry `contracts` history instead of `contract`; everything
+  // below reads `contract`, so derive it before anything touches the files.
+  normalizeContracts(main);
+  normalizeContracts(gl);
 
   // Only approved moves are applied. A GM's PROPOSED submission and anything
   // DECLINED stay out of the exports entirely — see listCommittedMoves.

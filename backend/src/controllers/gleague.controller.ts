@@ -12,6 +12,7 @@ import {
   type Proposal,
 } from "../services/gleague-board.service.js";
 import { listCommittedMoves, setGlLeagueLink } from "../services/gleague-season.service.js";
+import { syncContractsForExport } from "../services/gleague-contract.service.js";
 import { upsertSeasonFromLink } from "../services/season.service.js";
 
 const seasonIdOf = (req: Request): number => {
@@ -140,7 +141,10 @@ export async function downloadExport(req: Request, res: Response, next: NextFunc
 
     try {
       const { main, gl } = await loadPair(seasonId);
-      gz.end(JSON.stringify(side === "gleague" ? gl : main));
+      const file = side === "gleague" ? gl : main;
+      // Write moved players' deals back in the file's own (v75) contract format.
+      syncContractsForExport(file);
+      gz.end(JSON.stringify(file));
       await new Promise<void>((resolve, reject) => {
         res.on("finish", resolve);
         res.on("close", resolve);
