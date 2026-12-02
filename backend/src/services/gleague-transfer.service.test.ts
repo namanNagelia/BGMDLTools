@@ -245,6 +245,35 @@ describe("applyMoves — assign then call-up round trip", () => {
     expect(main.players.filter((p) => p.pid === CHEVY)).toHaveLength(1);
   });
 
+  test("brings his G-League ratings back up, not the ones he went down with", () => {
+    const assign = applyMoves(main, gl, [
+      { direction: "ASSIGN", pid: CHEVY, glTid: tidOf(gl, "BOS") },
+    ]);
+    const glPid = assign.results[0].glPid!;
+    const glRecord = gl.players.find((p) => p.pid === glPid)!;
+
+    // He develops in the G-League: the GL export now carries new ratings.
+    const last = glRecord.ratings.at(-1)!;
+    glRecord.ratings.push({ ...structuredClone(last), season: (last.season ?? 0) + 1, ovr: last.ovr + 9 });
+    glRecord.ratings[0].ovr += 3;
+
+    applyMoves(main, gl, [
+      {
+        direction: "CALLUP",
+        glPid,
+        mainTid: tidOf(main, "BOS"),
+        years: 2,
+        snapshot: assign.results[0].snapshot!,
+        wasRookieContract: false,
+      },
+    ]);
+
+    const p = mainPid(CHEVY);
+    expect(p.ratings).toStrictEqual(glRecord.ratings);
+    // A copy, not a shared reference into the G-League file.
+    expect(p.ratings).not.toBe(glRecord.ratings);
+  });
+
   test("writes a pay-scale contract when the snapshot expired while he was down", () => {
     const assign = applyMoves(main, gl, [
       { direction: "ASSIGN", pid: CHEVY, glTid: tidOf(gl, "BOS") },
